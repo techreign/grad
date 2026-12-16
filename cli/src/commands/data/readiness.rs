@@ -363,7 +363,7 @@ pub(super) fn readiness(out: &Out, path: &Path, redact_to: Option<&Path>) -> Cli
     if scores.is_empty() {
         todo.push("Add `scores` (e.g. resolved: 0/1) so RL, DPO and filtering have a signal".into());
     } else if !contrast {
-        todo.push("Every score is all-pass or all-fail; add failures to learn from".into());
+        todo.push("Every score is all-pass or all-fail; RL and DPO need both outcomes".into());
     }
     if !pii.is_empty() && redact_to.is_none() {
         todo.push(format!(
