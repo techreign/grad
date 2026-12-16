@@ -19,7 +19,7 @@ pub(super) fn is_path(input: &str) -> bool {
     input.contains(['/', '\\']) || input.ends_with(".jsonl") || Path::new(input).is_file()
 }
 
-fn rows(path: &Path) -> CliResult<impl Iterator<Item = CliResult<(usize, Value)>>> {
+pub(super) fn rows(path: &Path) -> CliResult<impl Iterator<Item = CliResult<(usize, Value)>>> {
     let file = File::open(path)
         .map_err(|e| CliError::usage(format!("Cannot open {}: {e}", path.display())))?;
     Ok(BufReader::new(file)

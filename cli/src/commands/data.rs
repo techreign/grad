@@ -2,6 +2,7 @@
 
 mod csv;
 mod local;
+mod readiness;
 
 pub(crate) use local::read_records;
 
@@ -383,6 +384,9 @@ pub async fn datasets(ctx: &Ctx, action: DatasetsCmd) -> CliResult {
             model,
             limit,
         } => local::preview(out, &file, &recipe, model.as_deref(), limit as usize),
+        DatasetsCmd::Readiness { file, redact } => {
+            readiness::readiness(out, &file, redact.as_deref())
+        }
         DatasetsCmd::Get { name } | DatasetsCmd::Inspect { input: name } => {
             let c = ctx.client().await?;
             let d = c.datasets().get(&name).await?;

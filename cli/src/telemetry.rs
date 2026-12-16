@@ -1112,6 +1112,11 @@ pub fn extract_command_meta(cmd: &Command, global: &Global) -> CommandMeta {
                 recipe: normalize_recipe(Some(recipe)),
                 ..Default::default()
             },
+            DatasetsCmd::Readiness { .. } => CommandMeta {
+                command: "datasets readiness",
+                command_group: "data",
+                ..Default::default()
+            },
             DatasetsCmd::Get { .. } => CommandMeta {
                 command: "datasets get",
                 command_group: "data",

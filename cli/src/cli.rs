@@ -870,6 +870,25 @@ pub enum DatasetsCmd {
         #[arg(long, default_value_t = 3, value_parser = clap::value_parser!(u32).range(1..=100))]
         limit: u32,
     },
+    /// Score local traces for training readiness and find PII, offline
+    #[command(after_help = "\
+Examples:
+  grad datasets readiness ./traces.jsonl
+  grad datasets readiness ./traces.jsonl --redact ./traces.redacted.jsonl
+
+Counts distinct prompts against rough per-stage targets (50 eval, 300 SFT,
+1000 RL), checks that scores contain both passes and failures, and flags
+likely emails, phone numbers, card numbers, IPv4 addresses and API keys.
+Matched values are never printed. --redact writes a copy with typed
+placeholders such as <EMAIL>. Pattern matching is a first pass, not a
+guarantee: review the output before sharing it.")]
+    Readiness {
+        /// Path to a local JSONL file
+        file: PathBuf,
+        /// Write a copy with detected PII replaced by placeholders
+        #[arg(long, value_name = "OUT")]
+        redact: Option<PathBuf>,
+    },
     /// List dataset versions, their readiness and the changes that produced them
     Versions {
         /// Dataset name
