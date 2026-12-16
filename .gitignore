@@ -19,3 +19,19 @@ coverage.xml
 cover.out
 lcov.info
 .grad/runs/
+
+# added by Devspace
+.env
+.env.*
+*.pem
+*.key
+node_modules/
+__pycache__/
+.venv/
+venv/
+dist/
+.DS_Store
+claude.log.jsonl
+agent.log
+skim-run.sh
+.skim-exit

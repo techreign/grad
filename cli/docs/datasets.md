@@ -8,6 +8,17 @@ grad datasets validate ./examples.jsonl --recipe sft
 grad datasets preview ./examples.jsonl --limit 2
 ```
 
+## Trace readiness and PII
+
+Before training on production traces, check whether you have enough of them and whether they are safe to use:
+
+```sh
+grad datasets readiness ./traces.jsonl
+grad datasets readiness ./traces.jsonl --redact ./traces.redacted.jsonl
+```
+
+The report gives a 0–100 readiness score and a tier based on distinct prompts (rough targets: 50 for an eval set, 300 for LoRA SFT, 1000 for RL or distillation). It shows pass rates per score and counts likely emails, phone numbers, card numbers, IPv4 addresses and API keys, giving line numbers but never the matched values. `--redact` writes a copy with placeholders such as `<EMAIL>`. Pattern matching is a first pass: review the redacted file before sharing it.
+
 ## Registered datasets
 
 ```sh

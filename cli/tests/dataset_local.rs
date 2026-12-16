@@ -188,3 +188,42 @@ fn invalid_local_input_reports_the_source_line_without_the_prompt() {
         Some(2)
     );
 }
+
+#[test]
+fn readiness_scores_traces_and_redacts_without_printing_pii() {
+    let home = TempDir::new().unwrap();
+    let pass = json!({"messages":[{"role":"user","content":"Reach me at jane@example.com or +1 415 555 0134"},{"role":"assistant","content":"Done."}],"scores":{"resolved":1.0}});
+    let fail = json!({"messages":[{"role":"user","content":"Refund order 9037"},{"role":"assistant","content":"No."}],"scores":{"resolved":0.0}});
+    std::fs::write(
+        home.path().join("traces.jsonl"),
+        format!("{pass}\n{pass}\n{fail}\n"),
+    )
+    .unwrap();
+
+    let report = data(
+        &home,
+        &[
+            "readiness",
+            "traces.jsonl",
+            "--redact",
+            "clean.jsonl",
+            "--json",
+        ],
+    );
+    assert_eq!(report["records"], 3);
+    assert_eq!(report["distinct_prompts"], 2);
+    assert_eq!(report["tier"], "collecting");
+    assert_eq!(report["records_with_pii"], 2);
+    assert_eq!(report["pii"]["email"]["lines"], json!([1, 2]));
+    assert_eq!(report["pii"]["phone"]["matches"], 2);
+    assert!(report["scores"]["resolved"]["pass_rate"].as_f64().unwrap() > 0.6);
+    assert!(!report.to_string().contains("jane@example.com"));
+
+    let clean = std::fs::read_to_string(home.path().join("clean.jsonl")).unwrap();
+    assert!(clean.contains("Reach me at <EMAIL> or <PHONE>"));
+    assert!(!clean.contains("555"));
+    assert_eq!(data(&home, &["validate", "clean.jsonl", "--json"])["records"], 3);
+
+    let same = command(&home, &["readiness", "traces.jsonl", "--redact", "traces.jsonl"]);
+    assert_eq!(same.status.code(), Some(2));
+}
